@@ -1,0 +1,14 @@
+package build;
+
+import mill.*
+import scalalib.*
+
+object cereal extends ScalaModule:
+  def scalaVersion = "3.8.3"
+  def mvnDeps = Seq(
+    mvn"com.lihaoyi::ujson:4.4.3"
+  )
+
+object calendar extends ScalaModule:
+  def scalaVersion = "3.8.3"
+  def moduleDeps = Seq(cereal)
