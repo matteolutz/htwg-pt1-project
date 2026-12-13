@@ -22,6 +22,10 @@ object Serializable:
     backend.deserialize(input).flatMap(deserialize[S])
 
 // standard implementations of Serializable
+given Serializable[Value] with
+  extension (s: Value) def serialize: Value = s
+  def deserialize(value: Value): Try[Value] = Success(value)
+
 given Serializable[String] with
   extension (s: String) def serialize: Value = Value.Str(s)
   def deserialize(value: Value): Try[String] = value.tryAsStr
@@ -59,5 +63,18 @@ given [T](using s: Serializable[T]): Serializable[List[T]] with
           head <- s.deserialize(elem)
           tail <- acc
         yield head :: tail
+      }
+    }
+
+given [T](using s: Serializable[T]): Serializable[Map[String, T]] with
+  extension (obj: Map[String, T])
+    def serialize: Value = Value.Obj(obj.mapValues(_.serialize).toMap)
+  def deserialize(value: Value): Try[Map[String, T]] =
+    value.tryAsObj.flatMap { obj =>
+      obj.foldLeft(Try(Map.empty[String, T])) { case (acc, (key, value)) =>
+        for
+          deserializedValue <- s.deserialize(value)
+          mapSoFar <- acc
+        yield mapSoFar + (key -> deserializedValue)
       }
     }
