@@ -52,19 +52,22 @@ object CalendarEvent {
       }
 }
 
-case class Calendar(val events: List[CalendarEvent])
+case class Calendar(val uid: Option[String], val events: List[CalendarEvent])
 object Calendar {
   given cereal.Serializable[Calendar] with
     extension (s: Calendar)
       def serialize: Value =
         struct {
+          optField("UID", s.uid)
           field("VEVENT", s.events)
         }
 
     def deserialize(value: Value): Try[Calendar] =
       deStruct(value) {
-        for events <- deField[List[CalendarEvent]]("VEVENT")
-        yield Calendar(events)
+        for
+          uid <- deOptField[String]("UID")
+          events <- deField[List[CalendarEvent]]("VEVENT")
+        yield Calendar(uid, events)
       }
 }
 

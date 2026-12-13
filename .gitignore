@@ -1,3 +1,5 @@
 .bsp/
 .metals/
 out/
+
+calendar.db

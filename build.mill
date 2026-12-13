@@ -12,3 +12,9 @@ object cereal extends ScalaModule:
 object calendar extends ScalaModule:
   def scalaVersion = "3.8.3"
   def moduleDeps = Seq(cereal)
+  def mvnDeps = Seq(
+    mvn"com.lihaoyi::os-lib:0.9.1",
+    mvn"com.lihaoyi::scalasql:0.3.2",
+    mvn"org.xerial:sqlite-jdbc:3.53.4.0",
+    mvn"com.lihaoyi::cask:0.11.3"
+  )
