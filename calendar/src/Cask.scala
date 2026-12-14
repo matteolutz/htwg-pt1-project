@@ -38,6 +38,10 @@ object Server extends cask.MainRoutes:
       headers = Seq("Content-Type" -> "application/json")
     )
 
+  private def optJson[S: cereal.Serializable](value: Option[S], status: Int = 200) = value match
+    case Some(v) => json(v, status)
+    case None => json(Map("error" -> "Not found"), status = 404)
+
   @cask.get("/")
   def index() = "Hello, World!"
 
@@ -74,7 +78,7 @@ object Server extends cask.MainRoutes:
   @cask.get("/calendar/:uid")
   def calendar(uid: String) =
     Try(repo.calendar(uid)) match
-      case Success(cal) => json(cal)
+      case Success(cal) => optJson(cal)
       case Failure(ex)  =>
         json(
           Map("error" -> "Failed to load calendar", "details" -> ex.toString()),
@@ -95,7 +99,7 @@ object Server extends cask.MainRoutes:
   @cask.get("/calendar/:calendarUid/event/:eventUid")
   def calendarEvent(calendarUid: String, eventUid: String) =
     Try(repo.event(calendarUid, eventUid)) match
-      case Success(ev) => json(ev)
+      case Success(ev) => optJson(ev)
       case Failure(ex) =>
         json(
           Map(
