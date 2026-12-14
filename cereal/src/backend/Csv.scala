@@ -8,18 +8,18 @@ import cereal.{ListSerializationBackend, Value}
 case class CsvSerializationError(val message: String)
     extends RuntimeException(message)
 
-object CsvBackend extends ListSerializationBackend {
+class CsvBackend(val separator: String = ",") extends ListSerializationBackend {
   override def deserializeList(input: String): Try[List[Value]] =
     val lines = input.linesIterator.toList
     if lines.isEmpty then
       return Failure(CsvSerializationError("Cannot deserialize empty input"))
 
-    val keys = lines(0).split(",")
+    val keys = lines(0).split(separator)
 
     val objs = lines
       .drop(1)
       .map(l => {
-        val values = l.split(",").map(Value.fromString(_))
+        val values = l.split(separator).map(Value.fromString(_))
         if values.length != keys.length then Map[String, Value]()
         else keys.zip(values).toMap
       })
@@ -42,7 +42,7 @@ object CsvBackend extends ListSerializationBackend {
     val sb = StringBuilder()
     for (key, idx) <- keys.zipWithIndex do
       sb.append(key)
-      if idx < keys.size - 1 then sb.append(",")
+      if idx < keys.size - 1 then sb.append(separator)
     sb.append("\n")
 
     // write the data
@@ -51,7 +51,7 @@ object CsvBackend extends ListSerializationBackend {
         val value = row.getKey(key).flatMap(_.asPrimitiveString).getOrElse("")
         sb.append(value)
 
-        if idx < keys.size - 1 then sb.append(",")
+        if idx < keys.size - 1 then sb.append(separator)
       sb.append("\n")
 
     Success(sb.toString)
