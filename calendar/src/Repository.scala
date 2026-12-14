@@ -51,14 +51,15 @@ case class CalendarEventRow[T[_]](
     endDate: T[LocalDateTime],
     summary: T[String],
     description: T[Option[String]],
-    location: T[Option[String]]
+    location: T[Option[String]],
+    base64Image: T[Option[String]]
 )
 object CalendarEventRow extends scalasql.Table[CalendarEventRow]
 
 object Schema:
   val ddl = List(
     "CREATE TABLE IF NOT EXISTS calendar_row (uid TEXT PRIMARY KEY)",
-    "CREATE TABLE IF NOT EXISTS calendar_event_row (uid TEXT PRIMARY KEY, calendar_uid TEXT, start_date TEXT, end_date TEXT, summary TEXT, description TEXT, location TEXT, FOREIGN KEY(calendar_uid) REFERENCES Calendar(uid))"
+    "CREATE TABLE IF NOT EXISTS calendar_event_row (uid TEXT PRIMARY KEY, calendar_uid TEXT, start_date TEXT, end_date TEXT, summary TEXT, description TEXT, location TEXT, base64_image TEXT, FOREIGN KEY(calendar_uid) REFERENCES Calendar(uid))"
   )
 
 class SqlCalendarRepository(url: String) extends CalendarRepository:
@@ -83,7 +84,8 @@ class SqlCalendarRepository(url: String) extends CalendarRepository:
               eventRow.endDate,
               eventRow.summary,
               eventRow.description,
-              eventRow.location
+              eventRow.location,
+              eventRow.base64Image
             )
           }
 
@@ -104,7 +106,8 @@ class SqlCalendarRepository(url: String) extends CalendarRepository:
               eventRow.endDate,
               eventRow.summary,
               eventRow.description,
-              eventRow.location
+              eventRow.location,
+              eventRow.base64Image
             )
           }
 
@@ -125,7 +128,8 @@ class SqlCalendarRepository(url: String) extends CalendarRepository:
               _.endDate := event.endDate,
               _.summary := event.summary,
               _.description := event.description,
-              _.location := event.location
+              _.location := event.location,
+              _.base64Image := event.base64Image
             )
           )
       case None =>
@@ -147,7 +151,8 @@ class SqlCalendarRepository(url: String) extends CalendarRepository:
           row.endDate,
           row.summary,
           row.description,
-          row.location
+          row.location,
+          row.base64Image
         )
       }
   }
@@ -162,7 +167,8 @@ class SqlCalendarRepository(url: String) extends CalendarRepository:
           _.endDate := event.endDate,
           _.summary := event.summary,
           _.description := event.description,
-          _.location := event.location
+          _.location := event.location,
+          _.base64Image := event.base64Image
         )
       )
     }

@@ -17,7 +17,8 @@ case class CalendarEvent(
     val endDate: LocalDateTime,
     val summary: String,
     val description: Option[String],
-    val location: Option[String]
+    val location: Option[String],
+    val base64Image: Option[String]
 )
 object CalendarEvent {
   private val formatter =
@@ -33,6 +34,7 @@ object CalendarEvent {
           field("SUMMARY", s.summary)
           optField("DESCRIPTION", s.description)
           optField("LOCATION", s.location)
+          optField("BASE64IMAGE", s.base64Image)
         }
 
     def deserialize(value: Value): Try[CalendarEvent] =
@@ -48,7 +50,8 @@ object CalendarEvent {
           summary <- deField[String]("SUMMARY")
           description <- deOptField[String]("DESCRIPTION")
           location <- deOptField[String]("LOCATION")
-        yield CalendarEvent(uid, dtStart, dtEnd, summary, description, location)
+          base64Image <- deOptField[String]("BASE64IMAGE")
+        yield CalendarEvent(uid, dtStart, dtEnd, summary, description, location, base64Image)
       }
 }
 

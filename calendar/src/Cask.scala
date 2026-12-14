@@ -120,15 +120,20 @@ object Server extends cask.MainRoutes:
       endDate: String,
       summary: String,
       description: Option[String] = None,
-      location: Option[String] = None
+      location: Option[String] = None,
+      request: cask.Request
   ) =
+    val image = request.bytes
+    val imageBase64 = if image.nonEmpty then Some(Image.pngToDataUri(image)) else None
+
     val event = CalendarEvent(
       uid,
       LocalDateTime.parse(startDate),
       LocalDateTime.parse(endDate),
       summary,
       description,
-      location
+      location,
+      imageBase64
     )
     Try(repo.addEvent(calendarUid, event)) match
       case Success(_)  => json(event)
