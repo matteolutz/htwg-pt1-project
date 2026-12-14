@@ -2,6 +2,7 @@ import cereal.*, cereal.given, backend.UJsonBackend
 import cereal.Serializable.serializeWith
 import scala.util.{Try, Success, Failure}
 import java.time.LocalDateTime
+import java.util.UUID
 
 val icalFile = """BEGIN:VCALENDAR
 UID:TEST-CALENDAR-UID
@@ -45,10 +46,73 @@ object Server extends cask.MainRoutes:
     case Some(v) => json(v, status)
     case None    => json(Map("error" -> "Not found"), status = 404)
 
-  @cask.get("/")
-  def index() = "Hello, World!"
+  private def html(content: String, status: Int = 200) =
+    cask.Response(
+      content,
+      statusCode = status,
+      headers = Seq("Content-Type" -> "text/html")
+    )
 
-  @cask.get("/ical")
+  // #region HTML Routes
+
+  @cask.get("/")
+  def index() = html(Html.allCalendars(repo.calendars))
+
+  @cask.get("/calendar/:uid")
+  def calendarOverview(uid: String) =
+    repo.calendar(uid) match
+      case Some(c) => html(Html.calendarOverview(c))
+      case None    => html(Html.notFound("Calendar not found"), status = 404)
+
+  @cask.get("/calendars/add")
+  def addCalendarForm() = html(Html.addCalendarForm())
+
+  @cask.get("/calendar/:uid/event/:eventUid")
+  def calendarEventOverview(uid: String, eventUid: String) =
+    repo.event(uid, eventUid) match
+      case Some(ev) => html(Html.calendarEventOverview(uid, ev))
+      case None    => html(Html.notFound("Event not found"), status = 404)
+
+  @cask.get("/calendar/:uid/events/add")
+  def addCalendarEventForm(uid: String) = html(Html.addCalendarEventForm(uid))
+
+  @cask.postForm("/calendar")
+  def postCalendarForm(uid: String) =
+    val calendar = Calendar(Some(uid), List())
+    Try(repo.addCalendar(calendar))
+    cask.Redirect(s"/calendar/$uid")
+
+  @cask.postForm("/calendar/:calendarUid/event")
+  def postCalendarEventForm(
+      calendarUid: String,
+      startDate: String,
+      endDate: String,
+      summary: String,
+      description: Option[String] = None,
+      location: Option[String] = None,
+      file: cask.FormFile
+  ) =
+    val imageFile = os.Path(file.filePath.get)
+    val image: Array[Byte] = os.read.bytes(imageFile)
+    val imageBase64 = if image.nonEmpty then Some(Image.pngToDataUri(image)) else None
+
+    val event = CalendarEvent(
+      UUID.randomUUID().toString,
+      LocalDateTime.parse(startDate),
+      LocalDateTime.parse(endDate),
+      summary,
+      description,
+      location,
+      imageBase64
+    )
+    Try(repo.addEvent(calendarUid, event))
+    cask.Redirect(s"/calendar/$calendarUid/event/${event.uid}")
+
+  // #endregion
+
+  // #region Api Routes
+
+  @cask.get("/api/ical")
   def ical() =
     Try(repo.calendars).map(IcsFile(_)) match
       case Success(file) =>
@@ -65,7 +129,7 @@ object Server extends cask.MainRoutes:
           status = 500
         )
 
-  @cask.get("/calendars")
+  @cask.get("/api/calendars")
   def calendar() =
     Try(repo.calendars).map(IcsFile(_)) match
       case Success(file) => json(file)
@@ -78,7 +142,7 @@ object Server extends cask.MainRoutes:
           status = 500
         )
 
-  @cask.get("/calendar/:uid")
+  @cask.get("/api/calendar/:uid")
   def calendar(uid: String) =
     Try(repo.calendar(uid)) match
       case Success(cal) => optJson(cal)
@@ -88,7 +152,7 @@ object Server extends cask.MainRoutes:
           status = 500
         )
 
-  @cask.post("/calendar")
+  @cask.post("/api/calendar")
   def addCalendar(uid: String) =
     val calendar = Calendar(Some(uid), List())
     Try(repo.addCalendar(calendar)) match
@@ -99,7 +163,7 @@ object Server extends cask.MainRoutes:
           status = 500
         )
 
-  @cask.get("/calendar/:calendarUid/event/:eventUid")
+  @cask.get("/api/calendar/:calendarUid/event/:eventUid")
   def calendarEvent(calendarUid: String, eventUid: String) =
     Try(repo.event(calendarUid, eventUid)) match
       case Success(ev) => optJson(ev)
@@ -112,10 +176,9 @@ object Server extends cask.MainRoutes:
           status = 500
         )
 
-  @cask.post("/calendar/:calendarUid/event")
+  @cask.post("/api/calendar/:calendarUid/event")
   def addCalendarEvent(
       calendarUid: String,
-      uid: String,
       startDate: String,
       endDate: String,
       summary: String,
@@ -127,7 +190,7 @@ object Server extends cask.MainRoutes:
     val imageBase64 = if image.nonEmpty then Some(Image.pngToDataUri(image)) else None
 
     val event = CalendarEvent(
-      uid,
+      UUID.randomUUID().toString,
       LocalDateTime.parse(startDate),
       LocalDateTime.parse(endDate),
       summary,
@@ -145,5 +208,7 @@ object Server extends cask.MainRoutes:
           ),
           status = 500
         )
+
+  // #endregion
 
   initialize()
