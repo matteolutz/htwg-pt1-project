@@ -38,9 +38,12 @@ object Server extends cask.MainRoutes:
       headers = Seq("Content-Type" -> "application/json")
     )
 
-  private def optJson[S: cereal.Serializable](value: Option[S], status: Int = 200) = value match
+  private def optJson[S: cereal.Serializable](
+      value: Option[S],
+      status: Int = 200
+  ) = value match
     case Some(v) => json(v, status)
-    case None => json(Map("error" -> "Not found"), status = 404)
+    case None    => json(Map("error" -> "Not found"), status = 404)
 
   @cask.get("/")
   def index() = "Hello, World!"
