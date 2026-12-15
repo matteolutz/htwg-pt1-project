@@ -16,7 +16,7 @@ class StructDeserializer(obj: ValueObject):
   def field[V: Serializable](name: String): Try[V] =
     obj.get(name) match
       case Some(v) => Serializable.deserialize[V](v)
-      case None    => Failure(RuntimeException("Field not found"))
+      case None    => Failure(RuntimeException(s"Field \"$name\" not found"))
 
   def optionalField[V: Serializable](name: String): Try[Option[V]] =
     obj.get(name) match

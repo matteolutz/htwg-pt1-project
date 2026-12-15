@@ -30,7 +30,7 @@ object Html {
        |<body>
        |  <header>
        |    <h1>$title</h1>
-       |    <nav><a href="/">All calendars</a> | <a href="/calendars/add">Add Calendar</a> | <a href="/about">About</a></nav>
+       |    <nav><a href="/">All calendars</a> | <a href="/calendars/add">Add Calendar</a> | <a href="/calendars/import">Import Calendar</a> | <a href="/about">About</a></nav>
        |  </header>
        |  <hr />
        |  <main>
@@ -87,6 +87,20 @@ object Html {
           |  <label for="uid">UID:</label>
           |  <input type="text" id="uid" name="uid" required>
           |  <button type="submit">Add Calendar</button>
+          |</form>
+          |""".stripMargin
+    )
+
+  def importCalendarForm(): String =
+    page(
+      "Import Calendar",
+      s"""
+          |<form action="/calendar/import" method="post" enctype="multipart/form-data">
+          |  <label for="name">Name:</label>
+          |  <input type="text" id="name" name="name" required><br>
+          |  <label for="file">ICS File:</label>
+          |  <input type="file" id="file" name="file" accept=".ics" required><br>
+          |  <button type="submit">Import Calendar</button>
           |</form>
           |""".stripMargin
     )

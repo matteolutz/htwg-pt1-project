@@ -34,6 +34,18 @@ enum Value:
     case Obj(_) =>
       Failure(RuntimeException("Obj cannot be displayed as primitive string"))
 
+  def tryAsStringable: Try[String] = this match
+    case Str(value)  => Success(value)
+    case Num(value)  => Success(value.toString)
+    case Bool(value) => Success(value.toString)
+    case Null        => Success("null")
+    case List(_)     =>
+      Failure(
+        RuntimeException("List cannot be displayed as Stringable string")
+      )
+    case Obj(_) =>
+      Failure(RuntimeException("Obj cannot be displayed as Stringable string"))
+
   def tryAsStr: Try[String] = this match
     case Str(value) => Success(value)
     case _          =>

@@ -67,6 +67,9 @@ object Server extends cask.MainRoutes:
   @cask.get("/calendars/add")
   def addCalendarForm() = html(Html.addCalendarForm())
 
+  @cask.get("/calendars/import")
+  def importCalendarForm() = html(Html.importCalendarForm())
+
   @cask.get("/calendar/:uid/event/:eventUid")
   def calendarEventOverview(uid: String, eventUid: String) =
     repo.event(uid, eventUid) match
@@ -81,6 +84,17 @@ object Server extends cask.MainRoutes:
     val calendar = Calendar(Some(uid), List())
     Try(repo.addCalendar(calendar))
     cask.Redirect(s"/calendar/$uid")
+
+  @cask.postForm("/calendar/import")
+  def postImportCalendarForm(name: String, file: cask.FormFile) =
+    val content = os.read(os.Path(file.filePath.get))
+    val icsFile = Serializable.deserializeWith[IcsFile](content, IcsBackend).get
+
+    for c <- icsFile.calendars do
+      val uid = s"$name-${UUID.randomUUID().toString()}"
+      Try(repo.addCalendar(c.copy(uid = Some(uid))))
+
+    cask.Redirect("/")
 
   @cask.postForm("/calendar/:calendarUid/event")
   def postCalendarEventForm(

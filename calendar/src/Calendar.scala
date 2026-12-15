@@ -10,6 +10,7 @@ import cereal.deStruct
 import cereal.deField
 import cereal.deOptField
 import cereal.optField
+import cereal.Stringable
 
 case class CalendarEvent(
     val uid: String,
@@ -40,7 +41,7 @@ object CalendarEvent {
     def deserialize(value: Value): Try[CalendarEvent] =
       deStruct(value) {
         for
-          uid <- deField[String]("UID")
+          uid <- deField[Stringable]("UID")
           dtStart <- deField[String]("DTSTART").flatMap(s =>
             Try(LocalDateTime.parse(s, formatter))
           )
@@ -51,7 +52,7 @@ object CalendarEvent {
           description <- deOptField[String]("DESCRIPTION")
           location <- deOptField[String]("LOCATION")
           base64Image <- deOptField[String]("BASE64IMAGE")
-        yield CalendarEvent(uid, dtStart, dtEnd, summary, description, location, base64Image)
+        yield CalendarEvent(uid.value, dtStart, dtEnd, summary, description, location, base64Image)
       }
 }
 
@@ -68,9 +69,9 @@ object Calendar {
     def deserialize(value: Value): Try[Calendar] =
       deStruct(value) {
         for
-          uid <- deOptField[String]("UID")
+          uid <- deOptField[Stringable]("UID")
           events <- deField[List[CalendarEvent]]("VEVENT")
-        yield Calendar(uid, events)
+        yield Calendar(uid.map(_.value), events)
       }
 }
 

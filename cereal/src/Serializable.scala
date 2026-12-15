@@ -26,6 +26,11 @@ given Serializable[Value] with
   extension (s: Value) def serialize: Value = s
   def deserialize(value: Value): Try[Value] = Success(value)
 
+case class Stringable(val value: String)
+given Serializable[Stringable] with
+  extension (s: Stringable) def serialize: Value = Value.Str(s.value)
+  def deserialize(value: Value): Try[Stringable] = value.tryAsStringable.map(Stringable(_))
+
 given Serializable[String] with
   extension (s: String) def serialize: Value = Value.Str(s)
   def deserialize(value: Value): Try[String] = value.tryAsStr
