@@ -61,7 +61,7 @@ object Html {
           |<ul>
           |${calendar.events.sortBy(_.startDate).map(e => s"""<li><a href="/calendar/${calendar.uid.getOrElse("")}/event/${e.uid}">${escapeHtml(e.summary)} (${{formatDateRange(e.startDate, e.endDate)}})</a></li>""").mkString("\n")}
           |</ul>
-          |<a href="/calendar/${calendar.uid.getOrElse("")}/events/add">Create Event</a>
+          |<a href="/calendar/${calendar.uid.getOrElse("")}/events/add">Create Event</a> | <a href="/api/ical/${calendar.uid.getOrElse("")}">Download .ics File</a>
           |""".stripMargin
     )
 

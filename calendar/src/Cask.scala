@@ -126,13 +126,34 @@ object Server extends cask.MainRoutes:
 
   // #region Api Routes
 
-  @cask.get("/api/ical")
-  def ical() =
+  @cask.get("/api/icals")
+  def icals() =
     Try(repo.calendars).map(IcsFile(_)) match
       case Success(file) =>
         cask.Response(
           file.serializeWith(IcsBackend).get,
           headers = Seq("Content-Type" -> "text/calendar")
+        )
+      case Failure(ex) =>
+        json(
+          Map(
+            "error" -> "Failed to load calendars",
+            "details" -> ex.toString()
+          ),
+          status = 500
+        )
+
+  @cask.get("/api/ical/:uid")
+  def ical(uid: String) =
+    Try(repo.calendar(uid)) match
+      case Success(cal) => cal match
+        case Some(cal) => cask.Response(
+            IcsFile(List(cal)).serializeWith(IcsBackend).get,
+            headers = Seq("Content-Type" -> "text/calendar")
+          )
+        case None => cask.Response(
+          "Calendar not found",
+          statusCode = 404
         )
       case Failure(ex) =>
         json(
